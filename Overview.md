@@ -14,3 +14,6 @@ https://catalog.skubit.com
 The best application to look at on getting started is the Skubit Comic Reader. This application uses the IAB library for purchasing of comics.
 
 https://github.com/skubit/skubit-comics
+
+### Aidl Service file
+https://github.com/skubit/skubit-iab/blob/master/app/src/main/aidl/com/skubit/android/billing/IBillingService.aidl
