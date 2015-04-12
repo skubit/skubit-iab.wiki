@@ -28,7 +28,7 @@ So before taking any action which requires IAB, call something similar to:
         startActivityForResult(getIabIntent(), Utils.PLAY_CODE);
     }
 
-When the user returns to your app from Google Play, you can then calling the startBillingService method
+When the user returns to your app from Google Play, you can then call the startBillingService method
 
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -36,3 +36,36 @@ When the user returns to your app from Google Play, you can then calling the sta
             startBillingService();
         }
     }
+
+### Starting the Billing Service
+Create the startBillingService method that we used in part 1.
+
+    private void startBillingService() {
+        bindService(getBillingServiceIntent(), mServiceConn, Context.BIND_AUTO_CREATE);
+    }
+
+
+    public static Intent getBillingServiceIntent() {
+        Intent service = new Intent("com.skubit.iab.billing.IBillingService.BIND");
+        service.setPackage(serviceName);
+        return service;
+
+    }
+
+Within your onCreate method, you will need to set the BillingService and start it.
+
+        mServiceConn = new ServiceConnection() {
+
+            @Override
+            public void onServiceConnected(ComponentName className, IBinder service) {
+                mService = IBillingService.Stub.asInterface(service);
+            }
+
+            @Override
+            public void onServiceDisconnected(ComponentName arg0) {
+                mService = null;
+            }
+        };
+
+        startBillingService();
+
