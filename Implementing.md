@@ -69,3 +69,47 @@ Within your onCreate method, you will need to set the BillingService and start i
 
         startBillingService();
 
+### Authorizing a User
+Skubit user key based authentication for users, so you first need to make sure you have a valid id and token for the user. The library simplifies obtaining this directly through the API. First start the pending intent.
+
+    public static void startAuthorization(Activity activity, IBillingService service) {
+        try {
+            Bundle bundle = service.getAuthorizationIntent(1,
+                    BuildConfig.APPLICATION_ID, "login,purchases");
+            PendingIntent pendingIntent = bundle
+                    .getParcelable("AUTHORIZATION_INTENT");
+
+            activity.startIntentSenderForResult(pendingIntent.getIntentSender(), AUTHORIZATION_CODE,
+                    null, 0, 0, 0);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        } catch (IntentSender.SendIntentException e) {
+            e.printStackTrace();
+        }
+    }
+
+And then for the result
+
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == Utils.AUTHORIZATION_CODE && data != null && !TextUtils
+                .isEmpty(data.getStringExtra("response"))) {
+            createNewAccount(this, data);
+        } 
+    }
+
+    public static void createNewAccount(Activity context, Intent data) {
+        String[] tokens = data.getStringExtra("response").split("[:]");
+        String account = tokens[0];
+        String token = tokens[1];
+
+       //store the account and token
+
+    }
+
+After obtaining the userId (or account) you can call the billing service API, using the userId
+
+    Bundle bundle = mService
+                    .getBuyIntent(1, userId, BuildConfig.APPLICATION_ID, 232314d-productId,
+                            "inapp",
+                            "my_payload");
