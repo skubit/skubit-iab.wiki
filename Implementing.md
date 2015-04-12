@@ -1,0 +1,38 @@
+### Checking if IAB is installed
+The first action you application must take is to see if Skubit IAB is currently installed on the system.
+
+    public static boolean isIabInstalled(PackageManager pm) {
+        try {
+            pm.getPackageInfo("com.skubit.iab", PackageManager.GET_META_DATA);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        return true;
+    }
+
+You will need another method to get the correct intent:
+
+    public static Intent getIabIntent() {
+        try {
+            return new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=com.skubit.iab"));
+        } catch (android.content.ActivityNotFoundException anfe) {
+            return new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=com.skubut.iab"));
+        }
+    }
+
+So before taking any action which requires IAB, call something similar to:
+
+    if(!isIabInstalled(getPackageManager())) {
+        startActivityForResult(getIabIntent(), Utils.PLAY_CODE);
+    }
+
+When the user returns to your app from Google Play, you can then calling the startBillingService method
+
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+         if(requestCode == Utils.PLAY_CODE) {
+            startBillingService();
+        }
+    }
